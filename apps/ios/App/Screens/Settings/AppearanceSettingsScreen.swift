@@ -12,6 +12,7 @@ struct AppearanceSettingsScreen: View {
         let settings = environment.settings.settings
         AppearanceSettingsContent(
             showRouteCardHeader: binding(settings.showRouteCardHeader, set: setRouteCardHeader),
+            routeCardLabels: binding(settings.routeCardLabels, set: setRouteCardLabels),
             accentTheme: binding(settings.accentTheme, set: setAccentTheme),
             showThemeBackground: binding(settings.showThemeBackground, set: setThemeBackground),
             colorScheme: binding(settings.colorScheme, set: setColorScheme),
@@ -34,6 +35,16 @@ struct AppearanceSettingsScreen: View {
         telemetry.track(show ? "route_card_header_enabled" : "route_card_header_disabled", ["source": "settings"])
         telemetry.setUserProperty("route_card_header_enabled", show ? "true" : "false")
         withAnimation(.easeInOut(duration: 0.3)) { update { $0.showRouteCardHeader = show } }
+    }
+
+    private func setRouteCardLabels(_ labels: RouteCardLabels) {
+        let previous = environment.settings.settings.routeCardLabels
+        guard labels != previous else { return }
+        update { $0.routeCardLabels = labels }
+        telemetry.track(
+            "route_card_labels_changed",
+            ["source": "settings", "previous_labels": previous.rawValue, "route_card_labels": labels.rawValue])
+        telemetry.setUserProperty("route_card_labels", labels.rawValue)
     }
 
     private func setHourIndex(_ show: Bool) {
@@ -78,6 +89,7 @@ struct AppearanceSettingsScreen: View {
 
 struct AppearanceSettingsContent: View {
     @Binding var showRouteCardHeader: Bool
+    @Binding var routeCardLabels: RouteCardLabels
     @Binding var accentTheme: AccentTheme
     @Binding var showThemeBackground: Bool
     @Binding var colorScheme: ColorSchemePreference
@@ -90,10 +102,18 @@ struct AppearanceSettingsContent: View {
         SettingsPage(showsThemeBackground: showThemeBackground) {
             SettingsGroupTitle(text: Localized.string("settings.routeCard"))
             SettingsGroup {
-                RouteCardPreview(showTrainInfo: showRouteCardHeader)
+                RouteCardPreview(showTrainInfo: showRouteCardHeader, labels: routeCardLabels)
                 SettingToggleRow(
                     title: Localized.string("settings.showRouteCardHeader"), identifier: "settings-show-train-info",
                     isOn: $showRouteCardHeader)
+                SettingsRowSeparator()
+                SettingsMenuPickerRow(
+                    label: NativeStrings.string("settings.routeCardLabels"), selection: $routeCardLabels,
+                    options: [
+                        (.times, NativeStrings.string("settings.routeCardLabelsTimes")),
+                        (.platforms, NativeStrings.string("settings.routeCardLabelsPlatforms")),
+                    ],
+                    identifier: "route-card-labels-picker")
             }
 
             SettingsGroupTitle(text: Localized.string("settings.accentTheme"))
@@ -127,6 +147,7 @@ struct AppearanceSettingsContent: View {
 /// `RouteCardPreview` in its clipped frame, which grows by the train info header over 300 ms
 private struct RouteCardPreview: View {
     let showTrainInfo: Bool
+    let labels: RouteCardLabels
 
     @Environment(\.appTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -135,7 +156,9 @@ private struct RouteCardPreview: View {
         // RN's RouteCardHeight / RouteCardHeightWithHeader, taller once the font scale passes 1.1
         let tall = Typography.fontScale(dynamicTypeSize) > 1.1
         let cardHeight: CGFloat = (showTrainInfo ? 95 : 75) + (tall ? 10 : 0)
-        RouteCard(route: Self.route(), showTrainInfo: showTrainInfo, cardBackground: theme.colors.background)
+        RouteCard(
+            route: Self.route(), showTrainInfo: showTrainInfo, cardBackground: theme.colors.background, labels: labels
+        )
             .padding(Spacing[3])
             .frame(height: cardHeight + Spacing[3] * 2, alignment: .top)
             .clipped()
@@ -244,14 +267,15 @@ private struct ThemeSwatch: View {
 
 #Preview("Appearance") {
     @Previewable @State var header = false
+    @Previewable @State var labels = RouteCardLabels.times
     @Previewable @State var accent = AccentTheme.default
     @Previewable @State var background = true
     @Previewable @State var scheme = ColorSchemePreference.automatic
     @Previewable @State var hourIndex = false
     NavigationStack {
         AppearanceSettingsContent(
-            showRouteCardHeader: $header, accentTheme: $accent, showThemeBackground: $background, colorScheme: $scheme,
-            showHourIndex: $hourIndex
+            showRouteCardHeader: $header, routeCardLabels: $labels, accentTheme: $accent,
+            showThemeBackground: $background, colorScheme: $scheme, showHourIndex: $hourIndex
         )
         .legacyOpaqueNavigationBar(title: "Appearance")
     }

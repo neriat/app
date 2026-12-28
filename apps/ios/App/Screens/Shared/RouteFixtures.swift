@@ -39,11 +39,12 @@ enum RouteFixtures {
         var isActiveRide = false
         var isPast = false
         var voucherLabel: String?
+        var labels = RouteCardLabels.times
 
         var view: RouteCard {
             RouteCard(
                 route: route, showTrainInfo: showTrainInfo, isActiveRide: isActiveRide, isPast: isPast,
-                voucherLabel: voucherLabel)
+                voucherLabel: voucherLabel, labels: labels)
         }
     }
 
@@ -64,6 +65,9 @@ enum RouteFixtures {
         Card(id: "info", route: route(13, 5), showTrainInfo: true),
         Card(id: "info-platform-changed", route: route(13, 35, delay: 2, platformChanged: true), showTrainInfo: true),
         Card(id: "info-no-platform", route: route(14, 5, platform: 0), showTrainInfo: true),
+        Card(id: "platforms", route: route(14, 35), labels: .platforms),
+        Card(id: "platforms-changed", route: route(15, 5, legs: 2, delay: 4, platformChanged: true), labels: .platforms),
+        Card(id: "platforms-unassigned", route: route(15, 35, platform: 0), labels: .platforms),
     ]
 }
 #endif

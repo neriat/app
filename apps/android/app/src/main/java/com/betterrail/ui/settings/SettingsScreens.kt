@@ -57,6 +57,7 @@ import com.betterrail.BuildConfig
 import com.betterrail.R
 import com.betterrail.data.prefs.AppSettings
 import com.betterrail.data.prefs.UserDataRepository
+import com.betterrail.data.routes.RouteCardLabels
 import com.betterrail.data.routes.RouteItem
 import com.betterrail.data.routes.Train
 import com.betterrail.data.stations.AppLanguage
@@ -65,6 +66,7 @@ import com.betterrail.ui.AppLocale
 import com.betterrail.ui.buses.title
 import com.betterrail.ui.components.NavigateUpLabel
 import com.betterrail.ui.components.RouteCard
+import com.betterrail.ui.components.SettingMenuRow
 import com.betterrail.ui.components.SettingRow
 import com.betterrail.ui.components.SettingsDivider
 import com.betterrail.ui.components.SettingsGroup
@@ -244,6 +246,7 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val colors = BetterRailTheme.colors
+    val routeCardLabels = RouteCardLabels.from(settings.routeCardLabels)
     SettingsScaffold(stringResource(R.string.settings_uiSettings), onBack) {
         SettingsGroupTitle(stringResource(R.string.settings_routeCard))
         SettingsGroup {
@@ -255,6 +258,7 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
                     isPast = false,
                     onClick = null,
                     previewBackground = colors.background,
+                    labels = routeCardLabels,
                 )
             }
             SettingRow(
@@ -264,6 +268,23 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
                     Analytics.track(if (value) "route_card_header_enabled" else "route_card_header_disabled", mapOf("source" to "settings"))
                     Analytics.setUserProperty("route_card_header_enabled", value.toString())
                     viewModel.update { it.copy(showRouteCardHeader = value) }
+                },
+            )
+            SettingsDivider()
+            SettingMenuRow(
+                stringResource(R.string.settings_routeCardLabels),
+                value = routeCardLabels,
+                options = listOf(
+                    RouteCardLabels.Times to stringResource(R.string.settings_routeCardLabelsTimes),
+                    RouteCardLabels.Platforms to stringResource(R.string.settings_routeCardLabelsPlatforms),
+                ),
+                onSelect = { value ->
+                    Analytics.track(
+                        "route_card_labels_changed",
+                        mapOf("source" to "settings", "previous_labels" to routeCardLabels.value, "route_card_labels" to value.value),
+                    )
+                    Analytics.setUserProperty("route_card_labels", value.value)
+                    viewModel.update { it.copy(routeCardLabels = value.value) }
                 },
             )
         }

@@ -102,6 +102,7 @@ import com.betterrail.data.routes.AlternativeStations
 import com.betterrail.data.routes.ReplacedStations
 import com.betterrail.data.routes.DateType
 import java.time.LocalDateTime
+import com.betterrail.data.routes.RouteCardLabels
 import com.betterrail.data.routes.RouteItem
 import com.betterrail.data.routes.RouteListItem
 import com.betterrail.data.routes.ResultType
@@ -381,6 +382,7 @@ internal fun RouteList(
     // A fast scroller only pays off on a long list
     val showHourIndex = hourEntries.size >= 4
     val showHeader = ui.settings.showRouteCardHeader
+    val labels = RouteCardLabels.from(ui.settings.routeCardLabels)
     val dashedLines = remember(data, ui.settings.hideSlowTrains) { showsDashedLines(data, ui.settings.hideSlowTrains) }
     val now = rememberClock()
     val twelveHour = use12HourClock()
@@ -441,6 +443,7 @@ internal fun RouteList(
                                 twelveHour = twelveHour,
                                 showDashedLines = dashedLines,
                                 showHeader = showHeader,
+                                labels = labels,
                                 hideSlowTrains = ui.settings.hideSlowTrains,
                                 isPast = isRouteInThePast(route.trains.last().arrivalTime, route.trains.last().delay, now),
                                 onClick = { onOpenRoute(route) },

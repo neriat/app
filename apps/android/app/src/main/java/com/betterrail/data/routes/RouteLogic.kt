@@ -436,6 +436,26 @@ fun isCrowded(route: RouteItem, hideSlowTrains: Boolean): Boolean {
 fun showsDashedLines(data: List<RouteListItem>, hideSlowTrains: Boolean): Boolean =
     data.none { it is RouteListItem.Route && isCrowded(it.route, hideSlowTrains) }
 
+/** What a route card writes above its times: "Departure" and "Arrival", or the platforms (iOS `RouteCardLabels`). */
+enum class RouteCardLabels(val value: String) {
+    Times("times"),
+    Platforms("platforms");
+
+    companion object {
+        fun from(value: String?) = entries.firstOrNull { it.value == value } ?: Times
+    }
+}
+
+data class LabelPlatform(val number: Int, val changed: Boolean)
+
+/** Where the first train leaves from; null while the railway hasn't assigned a platform (0). */
+fun departurePlatform(route: RouteItem): LabelPlatform? =
+    route.trains.firstOrNull()?.takeIf { it.originPlatform > 0 }?.let { LabelPlatform(it.originPlatform, it.originPlatformChanged) }
+
+/** Where the last train arrives; null while the railway hasn't assigned a platform (0). */
+fun arrivalPlatform(route: RouteItem): LabelPlatform? =
+    route.trains.lastOrNull()?.takeIf { it.destinationPlatform > 0 }?.let { LabelPlatform(it.destinationPlatform, it.destinationPlatformChanged) }
+
 /** The row to open the list on: the train closest to the requested time, with the headers above it ([scrollAnchor]). */
 fun initialScrollIndex(data: List<RouteListItem>, time: LocalDateTime, dateType: DateType): Int? {
     val routes = data.filterIsInstance<RouteListItem.Route>()

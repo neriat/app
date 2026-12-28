@@ -38,4 +38,10 @@
     <!-- Native-only: the route list while Israel Railways' API is down -->
     <string name="routes_fallbackTitle">אין כרגע מידע מרכבת ישראל</string>
     <string name="routes_fallbackMessage">הזמנים ממשרד התחבורה וייתכנו אי-דיוקים</string>
+    <!-- Native-only: the platforms above a route card's times, and the setting for them -->
+    <string name="routes_departurePlatform">מרציף %s</string>
+    <string name="routes_arrivalPlatform">לרציף %s</string>
+    <string name="settings_routeCardLabels">כיתוב מעל השעות</string>
+    <string name="settings_routeCardLabelsTimes">יציאה / הגעה</string>
+    <string name="settings_routeCardLabelsPlatforms">רציפים</string>
 </resources>

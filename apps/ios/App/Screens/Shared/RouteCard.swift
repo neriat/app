@@ -24,6 +24,8 @@ struct RouteCard: View {
     var cardBackground: DynamicColor?
     /// Rendered as a flush row inside an `AlternativeRunCard` rather than a standalone shadowed card
     var isGrouped = false
+    /// Above the times: "Departure" and "Arrival", or the platforms that are assigned
+    var labels = RouteCardLabels.times
 
     @Environment(\.appTheme) private var theme
     @Environment(\.appLanguage) private var language
@@ -103,6 +105,8 @@ struct RouteCard: View {
         return HStack(spacing: 0) {
             timeColumn(
                 Localized.string("routes.departure"),
+                platform: labels == .platforms ? RouteList.departurePlatform(route) : nil,
+                platformKey: "routes.departurePlatform",
                 route.departureTime, alignment: .leading, voucher: voucherLabel
             )
             .padding(.trailing, timeSpacing)
@@ -122,21 +126,27 @@ struct RouteCard: View {
             }
             timeColumn(
                 Localized.string("routes.arrival"),
+                platform: labels == .platforms ? RouteList.arrivalPlatform(route) : nil,
+                platformKey: "routes.arrivalPlatform",
                 route.arrivalTime, alignment: .trailing, voucher: nil
             )
             .padding(.leading, timeSpacing)
         }
     }
 
+    /// A time under its label, or under the platform when there's one to show instead; VoiceOver still gets both
     private func timeColumn(
-        _ label: String, _ time: Date, alignment: HorizontalAlignment, voucher: String?
+        _ label: String, platform: RouteList.LabelPlatform?, platformKey: String, _ time: Date,
+        alignment: HorizontalAlignment, voucher: String?
     ) -> some View {
-        VStack(alignment: alignment, spacing: -2) {
+        let platformLabel = platform.map { NativeStrings.string(platformKey, $0.number) }
+        return VStack(alignment: alignment, spacing: -2) {
             HStack(spacing: Spacing[1]) {
-                Text(label)
+                Text(platformLabel ?? label)
                     .font(theme.labelFont(size: 14, weight: .medium))
-                    .foregroundStyle(theme.colors.dim)
+                    .foregroundStyle(platform?.changed == true ? theme.colors.destroy : theme.colors.dim)
                     .lineLimit(1)
+                    .accessibilityLabel(platformLabel.map { "\(label), \($0)" } ?? label)
                 if let voucher {
                     Image(systemName: "ticket")
                         .resizable()

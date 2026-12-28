@@ -16,6 +16,7 @@ struct RouteListView: View {
     let time: Date
     let dateType: DateType
     let showTrainInfo: Bool
+    let routeCardLabels: RouteCardLabels
     let hideSlowTrains: Bool
     let maxChanges: Int?
     let hourIndexEnabled: Bool
@@ -416,7 +417,7 @@ private struct RouteListScroller: View {
                     arrivalTime: last?.arrivalTime ?? route.arrivalTime, delayMinutes: route.delay, now: now),
                 isSelected: state.isSelected, voucherLabel: state.voucherLabel,
                 showsDashedLines: list.showsDashedLines,
-                isGrouped: route.alternative != nil)
+                isGrouped: route.alternative != nil, labels: list.routeCardLabels)
         }
         .buttonStyle(.unstyled)
         .contextMenu {

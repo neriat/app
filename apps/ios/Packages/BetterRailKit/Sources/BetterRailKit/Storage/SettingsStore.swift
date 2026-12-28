@@ -11,6 +11,11 @@ public enum ColorSchemePreference: String, CaseIterable, Sendable, Codable {
     case automatic, light, dark
 }
 
+/// What a route card writes above its times: "Departure" and "Arrival", or the platforms
+public enum RouteCardLabels: String, CaseIterable, Sendable, Codable {
+    case times, platforms
+}
+
 /// RN's `SettingsState` (`models/settings/settings.ts`), with its defaults
 public struct AppSettings: Sendable, Hashable {
     public var seenUrgentMessagesIds: [Int] = []
@@ -18,6 +23,8 @@ public struct AppSettings: Sendable, Hashable {
     public var profileCode = 0
     public var tips = TipLedger()
     public var showRouteCardHeader = false
+    /// Above a route card's times. Native only.
+    public var routeCardLabels = RouteCardLabels.times
     public var showHourIndex = false
     public var colorScheme = ColorSchemePreference.automatic
     public var accentTheme = AccentTheme.default
@@ -114,6 +121,7 @@ public final class SettingsStore: TipLedgerStore {
         public static let seenUrgentMessagesIds = "seenUrgentMessagesIds"
         public static let profileCode = "profileCode"
         public static let showRouteCardHeader = "showRouteCardHeader"
+        public static let routeCardLabels = "routeCardLabels"
         public static let showHourIndex = "showHourIndex"
         public static let colorScheme = "colorScheme"
         public static let accentTheme = "accentTheme"
@@ -360,6 +368,7 @@ public final class SettingsStore: TipLedgerStore {
         merged.stationAlertsToken = stored.stationAlertsToken ?? imported.stationAlertsToken
         // RN has no such settings, so an import leaves them as they are
         merged.busTransitApp = stored.busTransitApp
+        merged.routeCardLabels = stored.routeCardLabels
         merged.trainSearchCount = max(stored.trainSearchCount, imported.trainSearchCount)
         merged.seenTrainInfoPrompt = stored.seenTrainInfoPrompt || imported.seenTrainInfoPrompt
         merged.seenUrgentMessagesIds =
@@ -521,6 +530,7 @@ public final class SettingsStore: TipLedgerStore {
             Key.seenUrgentMessagesIds: settings.seenUrgentMessagesIds,
             Key.profileCode: settings.profileCode,
             Key.showRouteCardHeader: settings.showRouteCardHeader,
+            Key.routeCardLabels: settings.routeCardLabels.rawValue,
             Key.showHourIndex: settings.showHourIndex,
             Key.colorScheme: settings.colorScheme.rawValue,
             Key.accentTheme: settings.accentTheme.rawValue,
@@ -558,6 +568,7 @@ public final class SettingsStore: TipLedgerStore {
         settings.seenUrgentMessagesIds = value(Key.seenUrgentMessagesIds) ?? []
         settings.profileCode = value(Key.profileCode) ?? 0
         settings.showRouteCardHeader = value(Key.showRouteCardHeader) ?? false
+        settings.routeCardLabels = value(Key.routeCardLabels, String.self).flatMap(RouteCardLabels.init) ?? .times
         settings.showHourIndex = value(Key.showHourIndex) ?? false
         settings.colorScheme = value(Key.colorScheme, String.self).flatMap(ColorSchemePreference.init) ?? .automatic
         settings.accentTheme = value(Key.accentTheme, String.self).flatMap(AccentTheme.init) ?? .default

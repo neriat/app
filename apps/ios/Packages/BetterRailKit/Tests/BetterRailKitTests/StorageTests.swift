@@ -263,6 +263,30 @@ struct StorageTests {
         #expect(temp.defaults.object(forKey: SettingsStore.Key.busTransitApp) == nil)
     }
 
+    @Test func theRouteCardLabelsSurviveARelaunchAndAnImportAndGoWithTheData() async throws {
+        let temp = try TempStorage()
+        defer { temp.remove() }
+        let store = temp.settings()
+        await store.load()
+        #expect(store.settings.routeCardLabels == .times)
+        try store.update { $0.routeCardLabels = .platforms }
+
+        let reopened = temp.settings()
+        await reopened.load()
+        #expect(reopened.settings.routeCardLabels == .platforms)
+        // RN has no such setting to bring
+        _ = try await reopened.importLegacy(settings: AppSettings())
+        #expect(reopened.settings.routeCardLabels == .platforms)
+        try await reopened.reset()
+        #expect(reopened.settings.routeCardLabels == .times)
+
+        // A value from a later build reads as the default
+        temp.defaults.set("somethingElse", forKey: SettingsStore.Key.routeCardLabels)
+        let unknown = temp.settings()
+        await unknown.load()
+        #expect(unknown.settings.routeCardLabels == .times)
+    }
+
     @Test func settingsArentReadOrWrittenBeforeProtectedDataIsAvailable() async throws {
         let temp = try TempStorage()
         defer { temp.remove() }

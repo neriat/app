@@ -188,6 +188,24 @@ public enum RouteList {
         !data.contains { $0.route.map { isCrowded($0, hideSlowTrains: hideSlowTrains) } ?? false }
     }
 
+    /// A platform to write above a route card's time
+    public struct LabelPlatform: Sendable, Hashable {
+        public var number: Int
+        public var changed: Bool
+    }
+
+    /// Where the first train leaves from; nil while the railway hasn't assigned a platform (0).
+    public static func departurePlatform(_ route: RouteItem) -> LabelPlatform? {
+        guard let train = route.trains.first, train.originPlatform > 0 else { return nil }
+        return LabelPlatform(number: train.originPlatform, changed: train.originPlatformChanged)
+    }
+
+    /// Where the last train arrives; nil while the railway hasn't assigned a platform (0).
+    public static func arrivalPlatform(_ route: RouteItem) -> LabelPlatform? {
+        guard let train = route.trains.last, train.destinationPlatform > 0 else { return nil }
+        return LabelPlatform(number: train.destinationPlatform, changed: train.destinationPlatformChanged)
+    }
+
     /// The first non-normal result with routes says the list shows another hour or date than asked for.
     public static func warning(for results: [RouteSearchResult]) -> RouteListWarning? {
         guard let result = results.first(where: { $0.resultType != .normal && !$0.routes.isEmpty }) else { return nil }

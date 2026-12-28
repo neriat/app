@@ -36,4 +36,10 @@
     <!-- Native-only: the route list while Israel Railways' API is down -->
     <string name="routes_fallbackTitle">Israel Railways info is unavailable right now</string>
     <string name="routes_fallbackMessage">Times are from the Ministry of Transport and may be inaccurate</string>
+    <!-- Native-only: the platforms above a route card's times, and the setting for them -->
+    <string name="routes_departurePlatform">Platform %s</string>
+    <string name="routes_arrivalPlatform">Platform %s</string>
+    <string name="settings_routeCardLabels">Time Labels</string>
+    <string name="settings_routeCardLabelsTimes">Departure / Arrival</string>
+    <string name="settings_routeCardLabelsPlatforms">Platforms</string>
 </resources>

@@ -211,6 +211,31 @@ struct RouteListTests {
         #expect(RouteList.showsDashedLines(rows([delayed]), hideSlowTrains: false))
     }
 
+    @Test func labelsATripWithItsFirstAndLastPlatforms() throws {
+        var direct = try route("2026-10-07T10:00", trains: [1])
+        direct.trains[0].originPlatform = 2
+        direct.trains[0].originPlatformChanged = false
+        direct.trains[0].destinationPlatform = 5
+        direct.trains[0].destinationPlatformChanged = true
+        #expect(RouteList.departurePlatform(direct) == .init(number: 2, changed: false))
+        #expect(RouteList.arrivalPlatform(direct) == .init(number: 5, changed: true))
+        // The platforms of the change in between don't count, changed or not
+        var change = direct
+        var last = direct.trains[0]
+        last.originPlatform = 6
+        last.originPlatformChanged = true
+        last.destinationPlatform = 4
+        last.destinationPlatformChanged = false
+        change.trains.append(last)
+        #expect(RouteList.departurePlatform(change) == .init(number: 2, changed: false))
+        #expect(RouteList.arrivalPlatform(change) == .init(number: 4, changed: false))
+        // Platform 0 isn't assigned yet: only that side keeps its usual label
+        var unassigned = direct
+        unassigned.trains[0].originPlatform = 0
+        #expect(RouteList.departurePlatform(unassigned) == nil)
+        #expect(RouteList.arrivalPlatform(unassigned) == .init(number: 5, changed: true))
+    }
+
     @Test func patchUpdatesMatchingRoutesKeepingListRelativeFlags() throws {
         let tuesday = try route("2026-10-07T10:00", trains: [160], delay: 4)
         let wednesday = try route("2026-10-08T10:00", trains: [110], delay: 4)

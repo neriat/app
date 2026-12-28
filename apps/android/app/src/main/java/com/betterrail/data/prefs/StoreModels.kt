@@ -13,6 +13,8 @@ data class AppSettings(
     val totalTip: Double = 0.0,
     val recordedTipTransactionIds: List<String> = emptyList(),
     val showRouteCardHeader: Boolean = false,
+    /** What route cards write above their times (a `RouteCardLabels` value). Native only: RN has none. */
+    val routeCardLabels: String = "times",
     val colorScheme: String = "automatic",
     val accentTheme: String = "default",
     val showThemeBackground: Boolean = false,

@@ -122,6 +122,31 @@ class RouteLogicTest {
     }
 
     @Test
+    fun labelsATripWithItsFirstAndLastPlatforms() {
+        val noon = LocalDateTime.of(2026, 12, 14, 12, 0)
+        val first = train(1, noon).copy(originPlatform = 2, destinationPlatform = 5, destinationPlatformChanged = true)
+        val last = train(2, noon.plusMinutes(30)).copy(originPlatform = 6, originPlatformChanged = true, destinationPlatform = 4)
+        val direct = trip(noon, 20, 1).copy(trains = listOf(first))
+        assertEquals(LabelPlatform(2, changed = false), departurePlatform(direct))
+        assertEquals(LabelPlatform(5, changed = true), arrivalPlatform(direct))
+        // The platforms of the change in between don't count, changed or not
+        val change = direct.copy(trains = listOf(first, last))
+        assertEquals(LabelPlatform(2, changed = false), departurePlatform(change))
+        assertEquals(LabelPlatform(4, changed = false), arrivalPlatform(change))
+        // Platform 0 isn't assigned yet: only that side keeps its usual label
+        val unassigned = direct.copy(trains = listOf(first.copy(originPlatform = 0)))
+        assertNull(departurePlatform(unassigned))
+        assertEquals(LabelPlatform(5, changed = true), arrivalPlatform(unassigned))
+    }
+
+    @Test
+    fun unknownRouteCardLabelsReadAsTimes() {
+        assertEquals(RouteCardLabels.Platforms, RouteCardLabels.from("platforms"))
+        assertEquals(RouteCardLabels.Times, RouteCardLabels.from("a later build's"))
+        assertEquals(RouteCardLabels.Times, RouteCardLabels.from(null))
+    }
+
+    @Test
     fun filterDropsRoutesOverTheChangeLimitAndOrphanedHeaders() {
         val mon = LocalDateTime.of(2026, 1, 5, 8, 0)
         val direct = trip(mon, 30, 1)

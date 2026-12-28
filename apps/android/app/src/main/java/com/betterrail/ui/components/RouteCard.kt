@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +47,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.betterrail.R
+import com.betterrail.data.routes.LabelPlatform
+import com.betterrail.data.routes.RouteCardLabels
 import com.betterrail.data.routes.RouteItem
+import com.betterrail.data.routes.arrivalPlatform
+import com.betterrail.data.routes.departurePlatform
 import com.betterrail.data.routes.isCrowded
 import com.betterrail.data.time.DateFormatting
 import com.betterrail.ui.currentLanguage
@@ -97,6 +103,8 @@ fun RouteCard(
     grouped: Boolean = false,
     /** False when another card on the list has no room for them ([com.betterrail.data.routes.showsDashedLines]) */
     showDashedLines: Boolean = true,
+    /** Above the times: "Departure" and "Arrival", or the platforms that are assigned */
+    labels: RouteCardLabels = RouteCardLabels.Times,
 ) {
     val colors = BetterRailTheme.colors
     val skin = BetterRailTheme.skin
@@ -143,6 +151,7 @@ fun RouteCard(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TimeColumn(
                     stringResource(R.string.routes_departure),
+                    departurePlatform(route).takeIf { labels == RouteCardLabels.Platforms },
                     DateFormatting.time(departure, twelveHour),
                     departure = true, cancelled = route.isCancelled, twelveHour, voucherLabel,
                 )
@@ -163,6 +172,7 @@ fun RouteCard(
                 }
                 TimeColumn(
                     stringResource(R.string.routes_arrival),
+                    arrivalPlatform(route).takeIf { labels == RouteCardLabels.Platforms },
                     DateFormatting.time(arrival, twelveHour),
                     departure = false, cancelled = route.isCancelled, twelveHour,
                 )
@@ -185,9 +195,11 @@ private fun DefaultFontScaleAtMost(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f), content = content)
 }
 
+/** A time under its label, or under [platform] when there's one to show instead; a screen reader still gets both. */
 @Composable
 private fun TimeColumn(
-    label: String, time: String, departure: Boolean, cancelled: Boolean, twelveHour: Boolean, voucherLabel: String? = null,
+    label: String, platform: LabelPlatform?, time: String, departure: Boolean, cancelled: Boolean, twelveHour: Boolean,
+    voucherLabel: String? = null,
 ) {
     val colors = BetterRailTheme.colors
     val skin = BetterRailTheme.skin
@@ -207,7 +219,16 @@ private fun TimeColumn(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(label, style = skin.label(14f, FontWeight.Medium), color = colors.dim, modifier = Modifier.padding(bottom = 0.dp))
+            val platformLabel = platform?.let {
+                stringResource(if (departure) R.string.routes_departurePlatform else R.string.routes_arrivalPlatform, it.number.toString())
+            }
+            Text(
+                platformLabel ?: label,
+                style = skin.label(14f, FontWeight.Medium),
+                color = if (platform?.changed == true) colors.destroy else colors.dim,
+                maxLines = 1,
+                modifier = if (platformLabel != null) Modifier.semantics { contentDescription = "$label, $platformLabel" } else Modifier,
+            )
             if (voucherLabel != null) TintedIcon(R.drawable.ic_station_ticket, colors.voucherText, 15.dp, contentDescription = voucherLabel)
         }
         Text(time, style = style, color = colors.text.copy(alpha = if (cancelled) 0.6f else 1f), maxLines = 1)

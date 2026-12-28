@@ -325,7 +325,7 @@ private struct RouteListResults: View {
         return RouteListView(
             data: display, originId: originId, destinationId: destinationId, stations: environment.stations,
             time: params.time, dateType: dateType, showTrainInfo: settings.showRouteCardHeader,
-            hideSlowTrains: settings.hideSlowTrains, maxChanges: settings.maxChanges,
+            routeCardLabels: settings.routeCardLabels, hideSlowTrains: settings.hideSlowTrains, maxChanges: settings.maxChanges,
             hourIndexEnabled: settings.showHourIndex,
             // One card without room for them takes them off every card
             showsDashedLines: showsDashedLines

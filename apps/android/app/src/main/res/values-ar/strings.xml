@@ -47,4 +47,10 @@
     <!-- Native-only: the route list while Israel Railways' API is down -->
     <string name="routes_fallbackTitle">معلومات قطارات إسرائيل غير متاحة حاليًا</string>
     <string name="routes_fallbackMessage">المواعيد من وزارة المواصلات وقد لا تكون دقيقة</string>
+    <!-- Native-only: the platforms above a route card's times, and the setting for them -->
+    <string name="routes_departurePlatform">من رصيف %s</string>
+    <string name="routes_arrivalPlatform">إلى رصيف %s</string>
+    <string name="settings_routeCardLabels">التسمية فوق الأوقات</string>
+    <string name="settings_routeCardLabelsTimes">المغادرة / الوصول</string>
+    <string name="settings_routeCardLabelsPlatforms">الأرصفة</string>
 </resources>
